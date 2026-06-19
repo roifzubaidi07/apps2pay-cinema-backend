@@ -1,0 +1,235 @@
+{
+  "info": {
+    "name": "APPS2PAY Cinema Backend",
+    "description": "Backend Test MKP 2025 — Login & CRUD Jadwal Tayang",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_token",
+      "value": ""
+    },
+    {
+      "key": "schedule_id",
+      "value": "66666666-6666-6666-6666-666666666601"
+    },
+    {
+      "key": "movie_id",
+      "value": "55555555-5555-5555-5555-555555555501"
+    },
+    {
+      "key": "branch_id",
+      "value": "33333333-3333-3333-3333-333333333301"
+    },
+    {
+      "key": "screen_id",
+      "value": "44444444-4444-4444-4444-444444444401"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('customer_token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Show Schedules",
+      "item": [
+        {
+          "name": "List Show Schedules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/show-schedules?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "show-schedules"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Show Schedule By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/show-schedules/{{schedule_id}}"
+          }
+        },
+        {
+          "name": "Create Show Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('schedule_id', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movie_id\": \"{{movie_id}}\",\n  \"branch_id\": \"{{branch_id}}\",\n  \"screen_id\": \"{{screen_id}}\",\n  \"start_time\": \"2026-06-25T10:00:00+07:00\",\n  \"price\": 55000,\n  \"status\": \"scheduled\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/show-schedules"
+          }
+        },
+        {
+          "name": "Update Show Schedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movie_id\": \"{{movie_id}}\",\n  \"branch_id\": \"{{branch_id}}\",\n  \"screen_id\": \"{{screen_id}}\",\n  \"start_time\": \"2026-06-25T10:00:00+07:00\",\n  \"price\": 60000,\n  \"status\": \"scheduled\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/show-schedules/{{schedule_id}}"
+          }
+        },
+        {
+          "name": "Delete Show Schedule",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/show-schedules/{{schedule_id}}"
+          }
+        },
+        {
+          "name": "List Schedules as Customer (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/show-schedules"
+          }
+        }
+      ]
+    }
+  ]
+}
