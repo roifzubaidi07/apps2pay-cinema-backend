@@ -16,16 +16,19 @@ type User struct {
 }
 
 type ShowSchedule struct {
-	ID        uuid.UUID `json:"id"`
-	MovieID   uuid.UUID `json:"movie_id"`
-	BranchID  uuid.UUID `json:"branch_id"`
-	ScreenID  uuid.UUID `json:"screen_id"`
-	StartTime time.Time `json:"start_time"`
-	EndTime   time.Time `json:"end_time"`
-	Price     float64   `json:"price"`
-	Status    string    `json:"status"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         uuid.UUID `json:"id"`
+	MovieID    uuid.UUID `json:"movie_id"`
+	MovieName  string    `json:"movie_name,omitempty"`
+	BranchID   uuid.UUID `json:"branch_id"`
+	BranchName string    `json:"branch_name,omitempty"`
+	ScreenID   uuid.UUID `json:"screen_id"`
+	ScreenName string    `json:"screen_name,omitempty"`
+	StartTime  time.Time `json:"start_time"`
+	EndTime    time.Time `json:"end_time"`
+	Price      float64   `json:"price"`
+	Status     string    `json:"status"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 type CreateScheduleInput struct {

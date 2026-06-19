@@ -36,9 +36,16 @@ func (r *ScheduleRepository) List(ctx context.Context, limit, offset int) ([]mod
 	}
 
 	query := `
-		SELECT id, movie_id, branch_id, screen_id, start_time, end_time, price, status::text, created_at, updated_at
-		FROM show_schedules
-		ORDER BY start_time ASC
+		SELECT
+			ss.id, ss.movie_id, m.title,
+			ss.branch_id, b.name,
+			ss.screen_id, sc.name,
+			ss.start_time, ss.end_time, ss.price, ss.status::text, ss.created_at, ss.updated_at
+		FROM show_schedules ss
+		JOIN movies m ON m.id = ss.movie_id
+		JOIN branches b ON b.id = ss.branch_id
+		JOIN screens sc ON sc.id = ss.screen_id
+		ORDER BY ss.start_time ASC
 		LIMIT $1 OFFSET $2
 	`
 
@@ -58,17 +65,27 @@ func (r *ScheduleRepository) List(ctx context.Context, limit, offset int) ([]mod
 
 func (r *ScheduleRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.ShowSchedule, error) {
 	query := `
-		SELECT id, movie_id, branch_id, screen_id, start_time, end_time, price, status::text, created_at, updated_at
-		FROM show_schedules
-		WHERE id = $1
+		SELECT
+			ss.id, ss.movie_id, m.title,
+			ss.branch_id, b.name,
+			ss.screen_id, sc.name,
+			ss.start_time, ss.end_time, ss.price, ss.status::text, ss.created_at, ss.updated_at
+		FROM show_schedules ss
+		JOIN movies m ON m.id = ss.movie_id
+		JOIN branches b ON b.id = ss.branch_id
+		JOIN screens sc ON sc.id = ss.screen_id
+		WHERE ss.id = $1
 	`
 
 	var schedule model.ShowSchedule
 	err := r.pool.QueryRow(ctx, query, id).Scan(
 		&schedule.ID,
 		&schedule.MovieID,
+		&schedule.MovieName,
 		&schedule.BranchID,
+		&schedule.BranchName,
 		&schedule.ScreenID,
+		&schedule.ScreenName,
 		&schedule.StartTime,
 		&schedule.EndTime,
 		&schedule.Price,
@@ -232,8 +249,11 @@ func scanSchedules(rows pgx.Rows) ([]model.ShowSchedule, error) {
 		if err := rows.Scan(
 			&schedule.ID,
 			&schedule.MovieID,
+			&schedule.MovieName,
 			&schedule.BranchID,
+			&schedule.BranchName,
 			&schedule.ScreenID,
+			&schedule.ScreenName,
 			&schedule.StartTime,
 			&schedule.EndTime,
 			&schedule.Price,
